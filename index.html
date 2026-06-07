@@ -564,8 +564,7 @@
 // ── Map image ──────────────────────────────────────────
 const MAP_SRC = 'CWSWeatherMap.png';
 const mapImg = new Image();
-mapImg.src = MAP_SRC;
-mapImg.onload = () => drawCanvas();
+// mapImg src set below after handlers are registered
 
 // ── State ──────────────────────────────────────────────
 let cam = { x: 0, y: 0, zoom: 1 };         // world = image pixels
@@ -1383,7 +1382,7 @@ function fitMapView() {
   cam.y = mapImg.height / 2;
 }
 
-mapImg.onload = () => { fitMapView(); drawCanvas(); };
+
 
 // ── Pan & Zoom ─────────────────────────────────────────
 canvas.addEventListener('wheel', e => {
@@ -1459,6 +1458,19 @@ canvas.addEventListener('contextmenu', e => {
   linePoints = [];
   drawCanvas();
 });
+
+// Set up map image handlers BEFORE setting src
+mapImg.onload = () => {
+  const errEl = document.getElementById('map-error');
+  if (errEl) errEl.style.display = 'none';
+  fitMapView();
+  drawCanvas();
+};
+mapImg.onerror = () => {
+  const errEl = document.getElementById('map-error');
+  if (errEl) { errEl.style.display = 'flex'; errEl.textContent = '⚠ Map failed to load. Check the MAP_SRC value.'; }
+};
+mapImg.src = MAP_SRC;
 
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
